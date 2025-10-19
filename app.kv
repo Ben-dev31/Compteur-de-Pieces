@@ -1,0 +1,136 @@
+#:import toast kivymd.toast.toast
+
+<RootManager>:
+    HomeScreen:
+        name: "home"
+    CameraScreen:
+        name: "camera"
+    ResultScreen:
+        name: "result"
+
+<CameraScreen>:
+    BoxLayout:
+        orientation: "vertical"
+
+        MDTopAppBar:
+            title: "Caméra"
+            left_action_items: [["arrow-left", lambda x: app.back_to_home()]]
+            elevation: 6
+
+        BoxLayout:
+            orientation: "vertical"
+            spacing: dp(8)
+            padding: dp(8)
+
+            Image:
+                id: camera_view
+                allow_stretch: True
+                keep_ratio: True
+
+            MDRaisedButton:
+                text: "Prendre la photo"
+                pos_hint: {"center_x": 0.5}
+                on_release: root.capture_photo()
+
+
+<HomeScreen>:
+    MDFloatLayout:
+        md_bg_color: app.theme_cls.primary_light
+        MDCard:
+            size_hint: 0.92, 0.7
+            pos_hint: {"center_x": 0.5, "center_y": 0.55}
+            elevation: 6
+            padding: dp(18)
+            orientation: "vertical"
+
+            MDLabel:
+                text: "Comptage de pièces"
+                font_style: "H5"
+                halign: "center"
+                size_hint_y: None
+                height: self.texture_size[1]
+
+            MDSeparator:
+                height: dp(8)
+
+            MDLabel:
+                text: "Choisis une image ou prends une photo avec ta webcam."
+                font_style: "Body1"
+                halign: "center"
+
+            Widget:
+                size_hint_y: None
+                height: dp(24)
+
+            MDRaisedButton:
+                text: "Importer une image"
+                pos_hint: {"center_x": 0.5}
+                on_release: app.open_file_manager()
+
+            Widget:
+                size_hint_y: None
+                height: dp(12)
+
+            MDRaisedButton:
+                text: "Prendre une photo (webcam)"
+                pos_hint: {"center_x": 0.5}
+                on_release: app.take_photo()
+
+            Widget:
+                size_hint_y: None
+                height: dp(8)
+
+            MDLabel:
+                text: "Prototype — détection simple par contours"
+                font_style: "Caption"
+                halign: "center"
+
+<ResultScreen>:
+    processed_image: ""
+    coin_count: 0
+    detected_sum: "—"
+
+    BoxLayout:
+        orientation: "vertical"
+
+        MDTopAppBar:
+            title: "Résultat"
+            left_action_items: [["arrow-left", lambda x: app.back_to_home()]]
+            elevation: 6
+
+        ScrollView:
+            do_scroll_x: False
+            BoxLayout:
+                orientation: "vertical"
+                padding: dp(12)
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(12)
+
+
+                AsyncImage:
+                    id: result_image
+                    source: root.processed_image
+                    size_hint_y: None
+                    height: dp(360)
+                    allow_stretch: True
+                    keep_ratio: True
+
+                MDSeparator:
+                    height: dp(8)
+
+                MDLabel:
+                    text: "Somme détectées : " + str(root.coin_count) + " Euros"
+                    font_style: "H6"
+
+                MDBoxLayout:
+                    size_hint_y: None
+                    height: dp(48)
+                    spacing: dp(12)
+                    MDRaisedButton:
+                        text: "Reprendre"
+                        on_release: app.back_to_home()
+                    MDRaisedButton:
+                        text: "Exporter image"
+                        on_release:
+                            if root.processed_image: app.export_image(root.processed_image)
